@@ -1,8 +1,16 @@
 import {
-  Controller, Get, Post, Put, Delete,
+  Controller, Get, Post, Patch, Delete,
   Param, Body, Query, NotFoundException, InternalServerErrorException,
   UseGuards
 } from '@nestjs/common';
+
+import { 
+  ApiTags, 
+  ApiBearerAuth, 
+  ApiOperation, 
+  ApiResponse 
+} from '@nestjs/swagger';
+
 import { VentasService } from './ventas.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -14,11 +22,15 @@ import { Venta } from './venta.entity';
 import { SuccessResponseDto } from 'src/common/dto/response.dto';
 import { QueryDto } from 'src/common/dto/query.dto';
 
+@ApiTags('Ventas')
+@ApiBearerAuth()
 @Controller('ventas')
 export class VentasController {
   constructor(private readonly service: VentasService) {}
 
   @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Crear venta'})
+  @ApiResponse({ status: 201, description: 'Venta creada correctamente'})
   @Post()
   async create(@Body() dto: CreateVentaDto) {
     const venta = await this.service.create(dto);
@@ -27,6 +39,7 @@ export class VentasController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Listar ventas'})
   @Get()
   async findAll(
     @Query() query: QueryDto,
@@ -43,6 +56,7 @@ export class VentasController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Obtener venta por ID' })
   @Get(':id')
   async findOne(@Param('id') id: string) {
     const venta = await this.service.findOne(id);
@@ -52,7 +66,9 @@ export class VentasController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @Put(':id')
+  @ApiOperation({ summary: 'Actualizar venta'})
+  @ApiResponse({ status: 200, description: 'Venta actualizada correctamente'})
+  @Patch(':id')
   async update(@Param('id') id: string, @Body() dto: UpdateVentaDto) {
     const venta = await this.service.update(id, dto);
     if (!venta) throw new NotFoundException('Venta not found');
@@ -61,6 +77,8 @@ export class VentasController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
+  @ApiOperation({ summary: 'Eliminar venta'})
+  @ApiResponse({ status: 200, description: 'Venta eliminada correctamente'})
   @Delete(':id')
   async remove(@Param('id') id: string) {
     const venta = await this.service.remove(id);
